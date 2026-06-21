@@ -1,5 +1,8 @@
 .header {
     display: flex;
+    gap: 16px;
+    justify-content: space-between;
+    align-items: center;
 }
 
 .button {
@@ -7,6 +10,10 @@
 
     width: 25px;
     height: 25px;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
 
     background-color: var(--grass-9);
     border: 1px solid;
