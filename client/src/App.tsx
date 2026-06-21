@@ -43,7 +43,12 @@ export const App = () => {
                 <List>
                     {isLoading && <p>Loading...</p>}
                     {error && <p>Error: {error}</p>}
-                    {!isLoading && !error && items.map((item) => (
+                    {!isLoading && !error && [...items]
+                        .sort((a, b) => {
+                            if (a.isDone !== b.isDone) return a.isDone ? 1 : -1;
+                            return b.createdAt - a.createdAt;
+                        })
+                        .map((item) => (
                         <ListItem
                             key={item.id}
                             label={item.label}
