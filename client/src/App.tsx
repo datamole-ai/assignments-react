@@ -16,6 +16,9 @@ export const App = () => {
     const [showAddForm, setShowAddForm] = useState(false);
     const [editingItem, setEditingItem] = useState<{ id: number; label: string } | null>(null);
 
+    const todoCount = items.filter((item) => !item.isDone).length;
+    const doneCount = items.filter((item) => item.isDone).length;
+
     const handleAddItem = async (label: string) => {
         await api.createItem(label);
         await refetch();
@@ -65,7 +68,7 @@ export const App = () => {
                         />
                     ))}
                 </List>
-                <Footer />
+                <Footer todoItems={todoCount} doneItems={doneCount} />
             </Layout>
         </Container>
     );
