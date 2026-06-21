@@ -1,0 +1,45 @@
+.button {
+    all: unset;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+    padding: 6px 12px;
+    font-size: 0.875rem;
+
+    background-color: var(--olive-3);
+    border: 1px solid var(--olive-6);
+    color: var(--olive-12);
+}
+
+.button:hover {
+    background-color: var(--olive-4);
+}
+
+.icon {
+    padding: 6px;
+    border: none;
+    background-color: transparent;
+}
+
+.icon:hover {
+    background-color: var(--olive-3);
+}
+
+.primary {
+    background-color: var(--grass-9);
+    border-color: var(--olive-9);
+    color: #fff;
+}
+
+.primary:hover {
+    background-color: var(--grass-10);
+}
+
+.round {
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border-radius: 50%;
+}

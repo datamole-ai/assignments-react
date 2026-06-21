@@ -3,6 +3,7 @@ import { useState } from "react";
 import styles from "./Form.module.css";
 
 import { Input } from "./Input";
+import { Button } from "../Button";
 
 type FormProps = {
     initialValue: string;
@@ -24,12 +25,12 @@ export const Form = (props: FormProps) => {
             }}
         >
             <Input value={inputValue} onValueChange={(value) => setInputValue(value)} />
-            <button type="button" onClick={() => setInputValue("")}>
+            <Button variant="icon" type="button" onClick={() => setInputValue("")}>
                 <Cross1Icon />
-            </button>
-            <button type={"submit"}>
+            </Button>
+            <Button variant="icon" type="submit">
                 <CheckIcon />
-            </button>
+            </Button>
         </form>
     );
 };

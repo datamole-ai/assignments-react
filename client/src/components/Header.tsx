@@ -1,6 +1,6 @@
 import { PlusIcon } from "@radix-ui/react-icons";
-import React from "react";
 import styles from "./Header.module.css";
+import { Button } from "./Button";
 
 type HeaderProps = {
     children: React.ReactNode;
@@ -13,9 +13,9 @@ export const Header = (props: HeaderProps) => {
     return (
         <header className={styles.header}>
             <h1>{children}</h1>
-            <button className={styles.button} onClick={() => onItemAdd("")}>
+            <Button variant="primary" round onClick={() => onItemAdd("")}>
                 <PlusIcon />
-            </button>
+            </Button>
         </header>
     );
 };

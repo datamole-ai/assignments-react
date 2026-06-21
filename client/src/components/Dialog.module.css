@@ -34,16 +34,14 @@
 }
 
 .close {
-    all: unset;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
     width: 24px;
     height: 24px;
+    padding: 0;
     border-radius: 50%;
+    background-color: var(--red-9);
+    color: #fff;
 }
 
 .close:hover {
-    background-color: var(--olive-3);
+    background-color: var(--red-10);
 }

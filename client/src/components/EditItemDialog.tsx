@@ -1,6 +1,7 @@
 import * as Dialog from "@radix-ui/react-dialog";
 import { Cross1Icon } from "@radix-ui/react-icons";
 import { Form } from "./form";
+import { Button } from "./Button";
 import styles from "./Dialog.module.css";
 
 type EditItemDialogProps = {
@@ -21,9 +22,9 @@ export const EditItemDialog = (props: EditItemDialogProps) => {
                     <div className={styles.header}>
                         <Dialog.Title className={styles.title}>Edit item</Dialog.Title>
                         <Dialog.Close asChild>
-                            <button className={styles.close}>
+                            <Button variant="icon" className={styles.close}>
                                 <Cross1Icon />
-                            </button>
+                            </Button>
                         </Dialog.Close>
                     </div>
                     <Form initialValue={initialValue} onSubmit={onSubmit} onCancel={() => onOpenChange(false)} />

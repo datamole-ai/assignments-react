@@ -1,8 +1,8 @@
 import { Pencil1Icon, TrashIcon } from "@radix-ui/react-icons";
-import React from "react";
 import styles from "./ListItem.module.css";
 
 import { Checkbox } from "./Checkbox";
+import { Button } from "./Button";
 
 export type ListItemProp = {
     label: string;
@@ -19,12 +19,12 @@ export const ListItem = (props: ListItemProp) => {
         <div className={styles.item}>
             <Checkbox checked={isDone} onCheckedChange={onItemDoneToggle} />
             <label className={styles.label}>{label}</label>
-            <button onClick={() => onItemDelete()}>
+            <Button variant="icon" onClick={() => onItemDelete()}>
                 <TrashIcon />
-            </button>
-            <button onClick={() => onItemLabelEdit(label)}>
+            </Button>
+            <Button variant="icon" onClick={() => onItemLabelEdit(label)}>
                 <Pencil1Icon />
-            </button>
+            </Button>
         </div>
     );
 };
