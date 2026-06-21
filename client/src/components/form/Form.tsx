@@ -1,5 +1,5 @@
 import { CheckIcon, Cross1Icon } from "@radix-ui/react-icons";
-import React, { useState } from "react";
+import { useState } from "react";
 import styles from "./Form.module.css";
 
 import { Input } from "./Input";
@@ -22,16 +22,13 @@ export const Form = (props: FormProps) => {
                 e.preventDefault();
                 onSubmit(inputValue);
             }}
-            onReset={() => {
-                onCancel();
-            }}
         >
             <Input value={inputValue} onValueChange={(value) => setInputValue(value)} />
+            <button type="button" onClick={() => setInputValue("")}>
+                <Cross1Icon />
+            </button>
             <button type={"submit"}>
                 <CheckIcon />
-            </button>
-            <button type={"reset"}>
-                <Cross1Icon />
             </button>
         </form>
     );
