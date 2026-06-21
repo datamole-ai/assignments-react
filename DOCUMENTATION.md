@@ -22,10 +22,19 @@ Bug fixes and styling first (B1, B2, F1, UI1–UI3), then the Button component (
 **Rationale**: Fixing the visual foundation first means every subsequent feature can be visually verified as correct from the start.
 
 ### 2. State Management
-TBD — will decide between lifting state to App.tsx with prop drilling vs. a lightweight approach like React context.
+State is lifted to `App.tsx` with prop drilling to child components. The app is small enough that React Context would add indirection without real benefit. If it grew significantly, a context or state library could be introduced without changing the component APIs.
 
-### 3. Data Fetching
-TBD — will decide between plain `fetch` calls vs. a custom hook.
+### 3. Data Fetching — Custom Hook + API Layer
+- **`api.ts`** — centralized API module with all fetch calls (`getItems`, `createItem`, `updateItem`, `deleteItem`). Swapping `fetch` for axios or another library is a single-file change.
+- **`hooks/useItems.ts`** — custom hook wrapping the API layer, exposing `items`, `isLoading`, `error`, and `refetch`. Could be replaced with React Query or SWR later without changing component code.
+
+### 4. Mutation Strategy — Refetch After Mutate
+After each mutation (create/update/delete), the full list is re-fetched from the server rather than optimistically updating local state.
+
+**Tradeoff**: Slightly slower UX (extra round-trip), but guarantees UI is always in sync with the server. For a small dataset this is negligible, and it avoids subtle bugs from client-side state diverging from the server.
+
+### 5. Shared Types
+`types.ts` defines the `Item` type used across the client. The server is plain JS so type sharing across client/server isn't practical here, but the type mirrors the API shape documented in `CLAUDE.md`.
 
 ---
 
