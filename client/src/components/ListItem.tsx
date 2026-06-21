@@ -4,7 +4,7 @@ import styles from "./ListItem.module.css";
 
 import { Checkbox } from "./Checkbox";
 
-export type LiteeItemProp = {
+export type ListItemProp = {
     label: string;
     isDone: boolean;
     onItemLabelEdit: (label: string) => void;
@@ -12,17 +12,17 @@ export type LiteeItemProp = {
     onItemDelete: () => void;
 };
 
-export const ListItem = (props: LiteeItemProp) => {
+export const ListItem = (props: ListItemProp) => {
     const { label, isDone, onItemLabelEdit, onItemDoneToggle, onItemDelete } = props;
 
     return (
         <div className={styles.item}>
             <Checkbox checked={isDone} onCheckedChange={onItemDoneToggle} />
             <label className={styles.label}>{label}</label>
-            <button>
+            <button onClick={() => onItemDelete()}>
                 <TrashIcon />
             </button>
-            <button onClick={() => onItemDelete()}>
+            <button onClick={() => onItemLabelEdit(label)}>
                 <Pencil1Icon />
             </button>
         </div>
