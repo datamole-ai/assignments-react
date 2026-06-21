@@ -6,6 +6,7 @@ import { ListItem } from "./components/ListItem";
 import { Header } from "./components/Header";
 import { Footer } from "./components/Footer";
 import { AddItemDialog } from "./components/AddItemDialog";
+import { EditItemDialog } from "./components/EditItemDialog";
 import { useItems } from "./hooks/useItems";
 import { api } from "./api";
 import './global.css';
@@ -13,6 +14,7 @@ import './global.css';
 export const App = () => {
     const { items, isLoading, error, refetch } = useItems();
     const [showAddForm, setShowAddForm] = useState(false);
+    const [editingItem, setEditingItem] = useState<{ id: number; label: string } | null>(null);
 
     const handleAddItem = async (label: string) => {
         await api.createItem(label);
@@ -20,11 +22,24 @@ export const App = () => {
         setShowAddForm(false);
     };
 
+    const handleEditItem = async (label: string) => {
+        if (!editingItem) return;
+        await api.updateItem(editingItem.id, { label });
+        await refetch();
+        setEditingItem(null);
+    };
+
     return (
         <Container>
             <Layout>
                 <Header onItemAdd={() => setShowAddForm(true)}>To Do app</Header>
                 <AddItemDialog open={showAddForm} onOpenChange={setShowAddForm} onSubmit={handleAddItem} />
+                <EditItemDialog
+                    open={editingItem !== null}
+                    initialValue={editingItem?.label ?? ""}
+                    onOpenChange={(open) => { if (!open) setEditingItem(null); }}
+                    onSubmit={handleEditItem}
+                />
                 <List>
                     {isLoading && <p>Loading...</p>}
                     {error && <p>Error: {error}</p>}
@@ -33,7 +48,7 @@ export const App = () => {
                             key={item.id}
                             label={item.label}
                             isDone={item.isDone}
-                            onItemLabelEdit={() => {}}
+                            onItemLabelEdit={() => setEditingItem({ id: item.id, label: item.label })}
                             onItemDoneToggle={() => {}}
                             onItemDelete={() => {}}
                         />

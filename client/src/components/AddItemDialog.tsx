@@ -1,7 +1,7 @@
 import * as Dialog from "@radix-ui/react-dialog";
 import { Cross1Icon } from "@radix-ui/react-icons";
 import { Form } from "./form";
-import styles from "./AddItemDialog.module.css";
+import styles from "./Dialog.module.css";
 
 type AddItemDialogProps = {
     open: boolean;
