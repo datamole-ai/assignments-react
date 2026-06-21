@@ -53,7 +53,10 @@ export const App = () => {
                                 await api.updateItem(item.id, { isDone: Boolean(isDone) });
                                 await refetch();
                             }}
-                            onItemDelete={() => {}}
+                            onItemDelete={async () => {
+                                await api.deleteItem(item.id);
+                                await refetch();
+                            }}
                         />
                     ))}
                 </List>
