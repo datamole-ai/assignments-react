@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Container } from "./components/Container";
 import { Layout } from "./components/Layout";
 import { List } from "./components/List";
@@ -34,6 +34,15 @@ export const App = () => {
             setIsMutating(false);
         }
     };
+
+    const sortedItems = useMemo(
+        () =>
+            [...items].sort((a, b) => {
+                if (a.isDone !== b.isDone) return a.isDone ? 1 : -1;
+                return b.createdAt - a.createdAt;
+            }),
+        [items]
+    );
 
     const todoCount = items.filter((item) => !item.isDone).length;
     const doneCount = items.filter((item) => item.isDone).length;
@@ -87,12 +96,7 @@ export const App = () => {
                 <List>
                     {!isLoading &&
                         !error &&
-                        [...items]
-                            .sort((a, b) => {
-                                if (a.isDone !== b.isDone) return a.isDone ? 1 : -1;
-                                return b.createdAt - a.createdAt;
-                            })
-                            .map((item) => (
+                        sortedItems.map((item) => (
                                 <ListItem
                                     key={item.id}
                                     label={item.label}
