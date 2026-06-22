@@ -10,28 +10,41 @@ import { EditItemDialog } from "./components/EditItemDialog";
 import { ConfirmDeleteDialog } from "./components/ConfirmDeleteDialog";
 import { useItems } from "./hooks/useItems";
 import { api } from "./api";
-import './global.css';
+import "./global.css";
 
 export const App = () => {
     const { items, isLoading, error, refetch } = useItems();
     const [showAddForm, setShowAddForm] = useState(false);
     const [editingItem, setEditingItem] = useState<{ id: number; label: string } | null>(null);
     const [deletingItem, setDeletingItem] = useState<{ id: number; label: string } | null>(null);
+    const [mutationError, setMutationError] = useState<string | null>(null);
+
+    const mutate = async (action: () => Promise<unknown>, onSuccess?: () => void) => {
+        try {
+            setMutationError(null);
+            await action();
+            await refetch();
+            onSuccess?.();
+        } catch (e) {
+            setMutationError(e instanceof Error ? e.message : "Action failed");
+        }
+    };
 
     const todoCount = items.filter((item) => !item.isDone).length;
     const doneCount = items.filter((item) => item.isDone).length;
 
-    const handleAddItem = async (label: string) => {
-        await api.createItem(label);
-        await refetch();
-        setShowAddForm(false);
-    };
+    const handleAddItem = (label: string) =>
+        mutate(
+            () => api.createItem(label),
+            () => setShowAddForm(false)
+        );
 
-    const handleEditItem = async (label: string) => {
+    const handleEditItem = (label: string) => {
         if (!editingItem) return;
-        await api.updateItem(editingItem.id, { label });
-        await refetch();
-        setEditingItem(null);
+        mutate(
+            () => api.updateItem(editingItem.id, { label }),
+            () => setEditingItem(null)
+        );
     };
 
     return (
@@ -42,45 +55,52 @@ export const App = () => {
                 <EditItemDialog
                     open={editingItem !== null}
                     initialValue={editingItem?.label ?? ""}
-                    onOpenChange={(open) => { if (!open) setEditingItem(null); }}
+                    onOpenChange={(open) => {
+                        if (!open) setEditingItem(null);
+                    }}
                     onSubmit={handleEditItem}
                 />
                 <ConfirmDeleteDialog
                     open={deletingItem !== null}
                     itemLabel={deletingItem?.label ?? ""}
-                    onOpenChange={(open) => { if (!open) setDeletingItem(null); }}
-                    onConfirm={async () => {
+                    onOpenChange={(open) => {
+                        if (!open) setDeletingItem(null);
+                    }}
+                    onConfirm={() => {
                         if (!deletingItem) return;
-                        await api.deleteItem(deletingItem.id);
-                        await refetch();
-                        setDeletingItem(null);
+                        mutate(
+                            () => api.deleteItem(deletingItem.id),
+                            () => setDeletingItem(null)
+                        );
                     }}
                 />
-                <List>
+                <div>
                     {isLoading && <p>Loading...</p>}
                     {error && <p>Error: {error}</p>}
-                    {!isLoading && !error && [...items]
-                        .sort((a, b) => {
-                            if (a.isDone !== b.isDone) return a.isDone ? 1 : -1;
-                            return b.createdAt - a.createdAt;
-                        })
-                        .map((item) => (
-                        <ListItem
-                            key={item.id}
-                            label={item.label}
-                            isDone={item.isDone}
-                            onItemLabelEdit={() => setEditingItem({ id: item.id, label: item.label })}
-                            onItemDoneToggle={async (isDone) => {
-                                if (isDone) {
-                                    await api.markDone(item.id);
-                                } else {
-                                    await api.updateItem(item.id, { isDone: false });
-                                }
-                                await refetch();
-                            }}
-                            onItemDelete={() => setDeletingItem({ id: item.id, label: item.label })}
-                        />
-                    ))}
+                    {mutationError && <p>Error: {mutationError}</p>}
+                </div>
+                <List>
+                    {!isLoading &&
+                        !error &&
+                        [...items]
+                            .sort((a, b) => {
+                                if (a.isDone !== b.isDone) return a.isDone ? 1 : -1;
+                                return b.createdAt - a.createdAt;
+                            })
+                            .map((item) => (
+                                <ListItem
+                                    key={item.id}
+                                    label={item.label}
+                                    isDone={item.isDone}
+                                    onItemLabelEdit={() => setEditingItem({ id: item.id, label: item.label })}
+                                    onItemDoneToggle={(isDone) =>
+                                        mutate(() =>
+                                            isDone ? api.markDone(item.id) : api.updateItem(item.id, { isDone: false })
+                                        )
+                                    }
+                                    onItemDelete={() => setDeletingItem({ id: item.id, label: item.label })}
+                                />
+                            ))}
                 </List>
                 <Footer todoItems={todoCount} doneItems={doneCount} />
             </Layout>
