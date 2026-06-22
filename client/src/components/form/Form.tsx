@@ -59,9 +59,7 @@ export const Form = (props: FormProps) => {
                 <Button type="button" onClick={onCancel}>
                     Cancel
                 </Button>
-                <Button type="submit" aria-label="Submit">
-                    Submit
-                </Button>
+                <Button type="submit">Submit</Button>
             </div>
         </form>
     );
