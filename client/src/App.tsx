@@ -7,6 +7,7 @@ import { Header } from "./components/Header";
 import { Footer } from "./components/Footer";
 import { AddItemDialog } from "./components/AddItemDialog";
 import { EditItemDialog } from "./components/EditItemDialog";
+import { ConfirmDeleteDialog } from "./components/ConfirmDeleteDialog";
 import { useItems } from "./hooks/useItems";
 import { api } from "./api";
 import './global.css';
@@ -15,6 +16,7 @@ export const App = () => {
     const { items, isLoading, error, refetch } = useItems();
     const [showAddForm, setShowAddForm] = useState(false);
     const [editingItem, setEditingItem] = useState<{ id: number; label: string } | null>(null);
+    const [deletingItem, setDeletingItem] = useState<{ id: number; label: string } | null>(null);
 
     const todoCount = items.filter((item) => !item.isDone).length;
     const doneCount = items.filter((item) => item.isDone).length;
@@ -43,6 +45,17 @@ export const App = () => {
                     onOpenChange={(open) => { if (!open) setEditingItem(null); }}
                     onSubmit={handleEditItem}
                 />
+                <ConfirmDeleteDialog
+                    open={deletingItem !== null}
+                    itemLabel={deletingItem?.label ?? ""}
+                    onOpenChange={(open) => { if (!open) setDeletingItem(null); }}
+                    onConfirm={async () => {
+                        if (!deletingItem) return;
+                        await api.deleteItem(deletingItem.id);
+                        await refetch();
+                        setDeletingItem(null);
+                    }}
+                />
                 <List>
                     {isLoading && <p>Loading...</p>}
                     {error && <p>Error: {error}</p>}
@@ -61,10 +74,7 @@ export const App = () => {
                                 await api.updateItem(item.id, { isDone: Boolean(isDone) });
                                 await refetch();
                             }}
-                            onItemDelete={async () => {
-                                await api.deleteItem(item.id);
-                                await refetch();
-                            }}
+                            onItemDelete={() => setDeletingItem({ id: item.id, label: item.label })}
                         />
                     ))}
                 </List>
