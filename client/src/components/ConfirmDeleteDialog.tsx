@@ -34,9 +34,11 @@ export const ConfirmDeleteDialog = (props: ConfirmDeleteDialogProps) => {
                         <Dialog.Close asChild>
                             <Button>Cancel</Button>
                         </Dialog.Close>
-                        <Button className={confirmStyles.deleteButton} onClick={onConfirm}>
-                            Delete
-                        </Button>
+                        <Dialog.Close asChild>
+                            <Button className={confirmStyles.deleteButton} onClick={onConfirm}>
+                                Delete
+                            </Button>
+                        </Dialog.Close>
                     </div>
                 </Dialog.Content>
             </Dialog.Portal>
