@@ -27,6 +27,9 @@ export const api = {
             body: JSON.stringify(updates),
         }),
 
+    markDone: (id: number) =>
+        request<Item>(`/items/${id}/done`, { method: "PATCH" }),
+
     deleteItem: (id: number) =>
         request<void>(`/items/${id}`, { method: "DELETE" }),
 };

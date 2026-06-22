@@ -71,7 +71,11 @@ export const App = () => {
                             isDone={item.isDone}
                             onItemLabelEdit={() => setEditingItem({ id: item.id, label: item.label })}
                             onItemDoneToggle={async (isDone) => {
-                                await api.updateItem(item.id, { isDone: Boolean(isDone) });
+                                if (isDone) {
+                                    await api.markDone(item.id);
+                                } else {
+                                    await api.updateItem(item.id, { isDone: false });
+                                }
                                 await refetch();
                             }}
                             onItemDelete={() => setDeletingItem({ id: item.id, label: item.label })}

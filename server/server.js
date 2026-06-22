@@ -13,6 +13,24 @@ server.use((req, res, next) => {
     next();
 });
 
+server.patch("/items/:id/done", (req, res) => {
+    const id = parseInt(req.params.id);
+    const db = router.db;
+    const item = db.get("items").find({ id }).value();
+
+    if (!item) {
+        return res.status(404).json({ error: "Item not found" });
+    }
+
+    const updated = db
+        .get("items")
+        .find({ id })
+        .assign({ isDone: true, finishedAt: Date.now() })
+        .write();
+
+    res.json(updated);
+});
+
 // Use default router
 server.use(router);
 server.listen(3000, () => {
