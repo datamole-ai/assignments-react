@@ -4,14 +4,16 @@ import { Form } from "./form";
 import { Button } from "./Button";
 import styles from "./Dialog.module.css";
 
-type AddItemDialogProps = {
+type ItemFormDialogProps = {
+    title: string;
     open: boolean;
+    initialValue: string;
     onOpenChange: (open: boolean) => void;
     onSubmit: (label: string) => void;
 };
 
-export const AddItemDialog = (props: AddItemDialogProps) => {
-    const { open, onOpenChange, onSubmit } = props;
+export const ItemFormDialog = (props: ItemFormDialogProps) => {
+    const { title, open, initialValue, onOpenChange, onSubmit } = props;
 
     return (
         <Dialog.Root open={open} onOpenChange={onOpenChange}>
@@ -19,14 +21,14 @@ export const AddItemDialog = (props: AddItemDialogProps) => {
                 <Dialog.Overlay className={styles.overlay} />
                 <Dialog.Content className={styles.content}>
                     <div className={styles.header}>
-                        <Dialog.Title className={styles.title}>Add new item</Dialog.Title>
+                        <Dialog.Title className={styles.title}>{title}</Dialog.Title>
                         <Dialog.Close asChild>
                             <Button variant="icon" className={styles.close}>
                                 <Cross1Icon />
                             </Button>
                         </Dialog.Close>
                     </div>
-                    <Form initialValue="" onSubmit={onSubmit} onCancel={() => onOpenChange(false)} />
+                    <Form initialValue={initialValue} onSubmit={onSubmit} onCancel={() => onOpenChange(false)} />
                 </Dialog.Content>
             </Dialog.Portal>
         </Dialog.Root>

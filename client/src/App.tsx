@@ -5,8 +5,7 @@ import { List } from "./components/List";
 import { ListItem } from "./components/ListItem";
 import { Header } from "./components/Header";
 import { Footer } from "./components/Footer";
-import { AddItemDialog } from "./components/AddItemDialog";
-import { EditItemDialog } from "./components/EditItemDialog";
+import { ItemFormDialog } from "./components/ItemFormDialog";
 import { ConfirmDeleteDialog } from "./components/ConfirmDeleteDialog";
 import { useItems } from "./hooks/useItems";
 import { api } from "./api";
@@ -65,8 +64,15 @@ export const App = () => {
         <Container>
             <Layout>
                 <Header onItemAdd={() => !isMutating && setShowAddForm(true)}>To Do app</Header>
-                <AddItemDialog open={showAddForm} onOpenChange={setShowAddForm} onSubmit={handleAddItem} />
-                <EditItemDialog
+                <ItemFormDialog
+                    title="Add new item"
+                    open={showAddForm}
+                    initialValue=""
+                    onOpenChange={setShowAddForm}
+                    onSubmit={handleAddItem}
+                />
+                <ItemFormDialog
+                    title="Edit item"
                     open={editingItem !== null}
                     initialValue={editingItem?.label ?? ""}
                     onOpenChange={(open) => {
