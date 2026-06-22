@@ -1,4 +1,4 @@
-import { Meta, StoryObj } from "@storybook/react";
+import { Meta, StoryObj } from "@storybook/react-vite";
 
 import { ListItem } from "../ListItem";
 
@@ -8,6 +8,7 @@ const meta = {
     argTypes: {
         onItemDelete: { action: "removed" },
         onItemLabelEdit: { action: "edited" },
+        onItemDoneToggle: { action: "toggled" },
     },
 } as Meta<typeof ListItem>;
 export default meta;
@@ -20,6 +21,19 @@ export const ToDo: Story = {
 export const Done: Story = {
     args: {
         ...ToDo.args,
-        checked: true,
+        isDone: true,
+    },
+};
+export const HoverToRevealActions: Story = {
+    args: {
+        label: "Hover over me to see action buttons",
+        isDone: false,
+    },
+    parameters: {
+        docs: {
+            description: {
+                story: "Action buttons (edit, delete) are hidden by default and revealed on hover.",
+            },
+        },
     },
 };
