@@ -18,15 +18,20 @@ export const App = () => {
     const [editingItem, setEditingItem] = useState<{ id: number; label: string } | null>(null);
     const [deletingItem, setDeletingItem] = useState<{ id: number; label: string } | null>(null);
     const [mutationError, setMutationError] = useState<string | null>(null);
+    const [isMutating, setIsMutating] = useState(false);
 
     const mutate = async (action: () => Promise<unknown>, onSuccess?: () => void) => {
+        if (isMutating) return;
         try {
+            setIsMutating(true);
             setMutationError(null);
             await action();
             await refetch();
             onSuccess?.();
         } catch (e) {
             setMutationError(e instanceof Error ? e.message : "Action failed");
+        } finally {
+            setIsMutating(false);
         }
     };
 
@@ -50,7 +55,7 @@ export const App = () => {
     return (
         <Container>
             <Layout>
-                <Header onItemAdd={() => setShowAddForm(true)}>To Do app</Header>
+                <Header onItemAdd={() => !isMutating && setShowAddForm(true)}>To Do app</Header>
                 <AddItemDialog open={showAddForm} onOpenChange={setShowAddForm} onSubmit={handleAddItem} />
                 <EditItemDialog
                     open={editingItem !== null}
@@ -92,13 +97,13 @@ export const App = () => {
                                     key={item.id}
                                     label={item.label}
                                     isDone={item.isDone}
-                                    onItemLabelEdit={() => setEditingItem({ id: item.id, label: item.label })}
+                                    onItemLabelEdit={() => !isMutating && setEditingItem({ id: item.id, label: item.label })}
                                     onItemDoneToggle={(isDone) =>
                                         mutate(() =>
                                             isDone ? api.markDone(item.id) : api.updateItem(item.id, { isDone: false })
                                         )
                                     }
-                                    onItemDelete={() => setDeletingItem({ id: item.id, label: item.label })}
+                                    onItemDelete={() => !isMutating && setDeletingItem({ id: item.id, label: item.label })}
                                 />
                             ))}
                 </List>
