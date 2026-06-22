@@ -1,4 +1,25 @@
 .form {
     display: flex;
     gap: 8px;
+    flex-direction: column;
+}
+
+.fieldGroup {
+    display: flex;
+    flex: 1;
+}
+
+.actions {
+    display: flex;
+    gap: 8px;
+
+    button {
+        flex: 1;
+    }
+}
+
+.error {
+    color: var(--tomato-9, #e54d2e);
+    font-size: 0.75rem;
+    margin-top: 4px;
 }

@@ -1,4 +1,4 @@
-import { CheckIcon, Cross1Icon } from "@radix-ui/react-icons";
+import { CheckIcon, EraserIcon } from "@radix-ui/react-icons";
 import { useState } from "react";
 import styles from "./Form.module.css";
 
@@ -15,22 +15,49 @@ export const Form = (props: FormProps) => {
     const { initialValue, onSubmit, onCancel } = props;
 
     const [inputValue, setInputValue] = useState(initialValue);
+    const [error, setError] = useState<string | null>(null);
+
+    const handleSubmit = (e: React.FormEvent) => {
+        e.preventDefault();
+        const trimmed = inputValue.trim();
+        if (!trimmed) {
+            setError("Item label cannot be empty");
+            return;
+        }
+        setError(null);
+        onSubmit(trimmed);
+    };
 
     return (
-        <form
-            className={styles.form}
-            onSubmit={(e) => {
-                e.preventDefault();
-                onSubmit(inputValue);
-            }}
-        >
-            <Input value={inputValue} onValueChange={(value) => setInputValue(value)} />
-            <Button variant="icon" type="button" onClick={() => setInputValue("")}>
-                <Cross1Icon />
-            </Button>
-            <Button variant="icon" type="submit">
-                <CheckIcon />
-            </Button>
+        <form className={styles.form} onSubmit={handleSubmit}>
+            <div className={styles.fieldGroup}>
+                <Input
+                    value={inputValue}
+                    onValueChange={(value) => {
+                        setInputValue(value);
+                        setError(null);
+                    }}
+                />
+                {error && <span className={styles.error}>{error}</span>}
+                <Button
+                    variant="icon"
+                    type="button"
+                    onClick={() => {
+                        setInputValue("");
+                        setError(null);
+                    }}
+                >
+                    <EraserIcon />
+                </Button>
+            </div>
+            <div className={styles.actions}>
+                <Button variant="icon" type="button" onClick={onCancel}>
+                    Cancel
+                </Button>
+                <Button variant="icon" type="submit" aria-label="Submit">
+                    <CheckIcon />
+                </Button>
+            </div>
         </form>
     );
 };
