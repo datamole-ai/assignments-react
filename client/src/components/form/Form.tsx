@@ -38,10 +38,15 @@ export const Form = (props: FormProps) => {
                         setError(null);
                     }}
                 />
-                {error && <span className={styles.error}>{error}</span>}
+                {error && (
+                    <span role="alert" className={styles.error}>
+                        {error}
+                    </span>
+                )}
                 <Button
                     variant="icon"
                     type="button"
+                    aria-label="Clear"
                     onClick={() => {
                         setInputValue("");
                         setError(null);
@@ -51,11 +56,11 @@ export const Form = (props: FormProps) => {
                 </Button>
             </div>
             <div className={styles.actions}>
-                <Button variant="icon" type="button" onClick={onCancel}>
+                <Button type="button" onClick={onCancel}>
                     Cancel
                 </Button>
-                <Button variant="icon" type="submit" aria-label="Submit">
-                    <CheckIcon />
+                <Button type="submit" aria-label="Submit">
+                    Submit
                 </Button>
             </div>
         </form>

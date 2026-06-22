@@ -96,8 +96,8 @@ export const App = () => {
                 />
                 <div>
                     {isLoading && <p>Loading...</p>}
-                    {error && <p>Error: {error}</p>}
-                    {mutationError && <p>Error: {mutationError}</p>}
+                    {error && <p role="alert">Error: {error}</p>}
+                    {mutationError && <p role="alert">Error: {mutationError}</p>}
                 </div>
                 <List>
                     {!isLoading &&

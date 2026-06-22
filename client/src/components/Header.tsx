@@ -13,7 +13,7 @@ export const Header = (props: HeaderProps) => {
     return (
         <header className={styles.header}>
             <h1>{children}</h1>
-            <Button variant="primary" round onClick={() => onItemAdd("")}>
+            <Button variant="primary" round aria-label="Add item" onClick={() => onItemAdd("")}>
                 <PlusIcon />
             </Button>
         </header>

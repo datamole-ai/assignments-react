@@ -22,7 +22,7 @@ export const ConfirmDeleteDialog = (props: ConfirmDeleteDialogProps) => {
                     <div className={styles.header}>
                         <Dialog.Title className={styles.title}>Delete item</Dialog.Title>
                         <Dialog.Close asChild>
-                            <Button variant="icon" className={styles.close}>
+                            <Button variant="icon" aria-label="Close" className={styles.close}>
                                 <Cross1Icon />
                             </Button>
                         </Dialog.Close>

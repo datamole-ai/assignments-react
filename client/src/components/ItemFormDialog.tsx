@@ -23,7 +23,7 @@ export const ItemFormDialog = (props: ItemFormDialogProps) => {
                     <div className={styles.header}>
                         <Dialog.Title className={styles.title}>{title}</Dialog.Title>
                         <Dialog.Close asChild>
-                            <Button variant="icon" className={styles.close}>
+                            <Button variant="icon" aria-label="Close" className={styles.close}>
                                 <Cross1Icon />
                             </Button>
                         </Dialog.Close>

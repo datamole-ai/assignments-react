@@ -16,17 +16,17 @@ export const ListItem = (props: ListItemProp) => {
     const { label, isDone, onItemLabelEdit, onItemDoneToggle, onItemDelete } = props;
 
     return (
-        <div className={styles.item}>
+        <li className={styles.item}>
             <Checkbox checked={isDone} onCheckedChange={onItemDoneToggle} />
             <label className={styles.label}>{label}</label>
             <div className={styles.actions}>
-                <Button variant="icon" onClick={() => onItemDelete()}>
+                <Button variant="icon" aria-label="Delete" onClick={() => onItemDelete()}>
                     <TrashIcon />
                 </Button>
-                <Button variant="icon" onClick={() => onItemLabelEdit(label)}>
+                <Button variant="icon" aria-label="Edit" onClick={() => onItemLabelEdit(label)}>
                     <Pencil1Icon />
                 </Button>
             </div>
-        </div>
+        </li>
     );
 };
