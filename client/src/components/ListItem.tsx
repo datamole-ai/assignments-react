@@ -19,12 +19,14 @@ export const ListItem = (props: ListItemProp) => {
         <div className={styles.item}>
             <Checkbox checked={isDone} onCheckedChange={onItemDoneToggle} />
             <label className={styles.label}>{label}</label>
-            <Button variant="icon" onClick={() => onItemDelete()}>
-                <TrashIcon />
-            </Button>
-            <Button variant="icon" onClick={() => onItemLabelEdit(label)}>
-                <Pencil1Icon />
-            </Button>
+            <div className={styles.actions}>
+                <Button variant="icon" onClick={() => onItemDelete()}>
+                    <TrashIcon />
+                </Button>
+                <Button variant="icon" onClick={() => onItemLabelEdit(label)}>
+                    <Pencil1Icon />
+                </Button>
+            </div>
         </div>
     );
 };
