@@ -12,6 +12,8 @@ import { useListItems } from "./hooks";
 
 export const App = () => {
     const { error, isLoading, items } = useListItems();
+    const completedItemsCount = items.filter(item => item.isDone).length;
+    const todoItemsCount = items.filter(item => !item.isDone).length;
 
     return <Container>
         <Layout>
@@ -21,8 +23,7 @@ export const App = () => {
             </List>
             {isLoading && <Loading />}
             {error && <Error label={error} />}
-
-            <Footer />
+            <Footer doneItems={completedItemsCount} todoItems={todoItemsCount} />
         </Layout>
     </Container>
 }
