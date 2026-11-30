@@ -1,0 +1,5 @@
+.loading {
+    display: flex;
+    color: lightgrey;
+    justify-content: center;
+}
