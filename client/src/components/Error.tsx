@@ -1,9 +1,7 @@
-import styles from './Error.module.css';
+import styles from "./Error.module.css";
 
 type ErrorProps = {
-    label: string
-}
+    label: string;
+};
 
-export const Error = (props: ErrorProps) => <div className={styles.error}>
-    {props.label}
-</div>
+export const Error = (props: ErrorProps) => <div className={styles.error}>{props.label}</div>;

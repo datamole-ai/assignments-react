@@ -3,7 +3,7 @@ import { Layout } from "./components/Layout";
 import { List } from "./components/List";
 import { Header } from "./components/Header";
 import { Footer } from "./components/Footer";
-import './global.css';
+import "./global.css";
 import { ListItem } from "./components/ListItem";
 import { Loading } from "./components/Loading";
 import { Error } from "./components/Error";
@@ -12,18 +12,29 @@ import { useListItems } from "./hooks";
 
 export const App = () => {
     const { error, isLoading, items } = useListItems();
-    const completedItemsCount = items.filter(item => item.isDone).length;
-    const todoItemsCount = items.filter(item => !item.isDone).length;
+    const completedItemsCount = items.filter((item) => item.isDone).length;
+    const todoItemsCount = items.filter((item) => !item.isDone).length;
 
-    return <Container>
-        <Layout>
-            <Header onItemAdd={() => console.warn("unimplemented")}>To Do app</Header>
-            <List>
-                {items?.map(item => <ListItem key={item.id} isDone={item.isDone} label={item.label} onItemDelete={noop} onItemDoneToggle={noop} onItemLabelEdit={noop} />)}
-            </List>
-            {isLoading && <Loading />}
-            {error && <Error label={error} />}
-            <Footer doneItems={completedItemsCount} todoItems={todoItemsCount} />
-        </Layout>
-    </Container>
-}
+    return (
+        <Container>
+            <Layout>
+                <Header onItemAdd={() => console.warn("unimplemented")}>To Do app</Header>
+                <List>
+                    {items?.map((item) => (
+                        <ListItem
+                            key={item.id}
+                            isDone={item.isDone}
+                            label={item.label}
+                            onItemDelete={noop}
+                            onItemDoneToggle={noop}
+                            onItemLabelEdit={noop}
+                        />
+                    ))}
+                </List>
+                {isLoading && <Loading />}
+                {error && <Error label={error} />}
+                <Footer doneItems={completedItemsCount} todoItems={todoItemsCount} />
+            </Layout>
+        </Container>
+    );
+};

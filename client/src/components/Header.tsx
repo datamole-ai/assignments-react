@@ -14,7 +14,7 @@ export const Header = (props: HeaderProps) => {
     return (
         <header className={styles.header}>
             <h1>{children}</h1>
-            <Button >
+            <Button>
                 <PlusIcon />
             </Button>
         </header>
