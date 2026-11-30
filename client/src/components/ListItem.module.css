@@ -6,3 +6,10 @@
 .label {
     margin-left: 15px;
 }
+
+.controls {
+    margin-left: auto;
+    display: flex;
+    gap: 5px;
+
+}
