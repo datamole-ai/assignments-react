@@ -5,7 +5,7 @@ type Item = {
     id: number;
     isDone: boolean;
     label: string;
-    createdAt: Date;
+    createdAt: number;
 }
 
 // TODO: This should have an AbortController as cleanup function.
@@ -21,9 +21,15 @@ export const useListItems = () => {
             const res = await fetch(`${API_BASE_URL}/items`);
             // Disgusting typecast
             const data = await res.json() as Item[];
+            const sortedData = [...data].sort((a, b) => {
+                if (a.isDone !== b.isDone) {
+                    return a.isDone ? 1 : -1;
+                }
 
+                return b.createdAt - a.createdAt;
+            })
 
-            setItems(data)
+            setItems(sortedData);
         } catch (error: unknown) {
             setError('An error occurred while loading items.');
         } finally {
