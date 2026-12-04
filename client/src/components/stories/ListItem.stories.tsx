@@ -1,4 +1,4 @@
-import { Meta, StoryObj } from "@storybook/react";
+import type { Meta, StoryObj } from "@storybook/react-vite";
 
 import { ListItem } from "../ListItem";
 
@@ -8,18 +8,20 @@ const meta = {
     argTypes: {
         onItemDelete: { action: "removed" },
         onItemLabelEdit: { action: "edited" },
+        onItemDoneToggle: { action: "done toggled" },
     },
-} as Meta<typeof ListItem>;
+} satisfies Meta<typeof ListItem>;
 export default meta;
 type Story = StoryObj<typeof ListItem>;
 export const ToDo: Story = {
     args: {
         label: "Lorem ipsum dolor",
+        isDone: false,
     },
 };
 export const Done: Story = {
     args: {
         ...ToDo.args,
-        checked: true,
+        isDone: true,
     },
 };

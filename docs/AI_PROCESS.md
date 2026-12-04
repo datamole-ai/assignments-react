@@ -35,6 +35,12 @@ How I used AI agents on this assignment: the tooling, the workflow, and a per-ta
     - adding ESLint to the server (`server/eslint.config.mjs`).
 
   The agent's `pnpm add` was blocked by my own permission rule (adding dependencies needs approval), so I ran the install myself.
+- 2026-12-04: Fixed the Storybook issues that the new lint and `tsc` setup exposed:
+    - 6 lint errors: story types were imported from the renderer package; they now come from `@storybook/react-vite`.
+    - 3 type errors: `List` stories were typed against `ListItem`, the `action` import was stale, and the `ListItem` story used a `checked` arg that doesn't exist (it should be `isDone`).
+    - Modernized `.storybook/main.ts` and `preview.tsx` for v9 and removed the dead `autodocs` option.
+
+  Verified with `tsc`, ESLint (0 errors) and a Storybook build that lists all 9 stories.
 
 ## Task log
 

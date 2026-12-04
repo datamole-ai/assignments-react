@@ -41,11 +41,12 @@ Run from the repo root (`-C client` = run in the client package):
 
 ESLint 9 flat configs: `client/eslint.config.js` (TS, React, Storybook) and `server/eslint.config.mjs` (Node, CommonJS). Both end with `eslint-config-prettier`, so ESLint doesn't fight Prettier.
 
-### Known pre-existing issues (as of 2026-12-04)
+### Storybook 9 conventions
 
-- `tsc` reports 3 errors in `client/src/components/stories/List.stories.tsx` and `ListItem.stories.tsx` (outdated story args / `action` import from `@storybook/addon-actions`).
-
-Don't silently work around these. Fixing them is legitimate work under "fix all other bugs", but do it in its own commit.
+- Import story types from the framework package: `import type { Meta, StoryObj } from "@storybook/react-vite"`, not `@storybook/react` (lint error `storybook/no-renderer-packages`).
+- Actions come from core: `import { action } from "storybook/actions"`. `@storybook/addon-actions` is an empty v9 stub.
+- Use `satisfies Meta<typeof X>` and `StoryObj<typeof meta>` so story args are type-checked against the component's props.
+- Autodocs is not enabled (it would need `@storybook/addon-docs`).
 
 ## Code conventions
 
