@@ -99,3 +99,16 @@ Tasks B2, F1, F2, F7, F8, F9, UI1, UI2 and UI3 were completed before this setup 
         - Icon-only buttons have no accessible label.
         - The `Form` buttons have no gap from the input or each other.
         - In `ListItem`, the edit (pencil) button calls `onItemDelete` and the trash button has no handler. To be fixed in F4/F6.
+
+### Fixes: Button default type, Container overflow
+- **Asked:** fix the two bugs found during SB1/SB2 in two separate commits. I added the constraint that **no props may change**.
+- **Agent did:**
+    - **`Button`:** `type` keeps its `"submit" | "reset"` union. The component now falls back to `type="button"` when no `type` is passed, so a typeless `Button` inside a form no longer submits it.
+    - **`Container`:** CSS-only change from `height: 100vh` to `min-height: 100vh`, plus vertical padding and `width: 100%` instead of `100vw` (avoids a horizontal scrollbar).
+- **My corrections / decisions:** the props constraint above. The agent's plan only said "default `Button` type to `button`" and didn't say how. Without the constraint, adding `"button"` to the `type` union would have been an obvious way to do it, and that would have changed the API.
+- **Verification:**
+    - `tsc` and ESLint pass.
+    - Headless-Chrome screenshots of the `Layout` stories:
+        - `ManyItems`: the top of the card is visible and the rest scrolls.
+        - `Empty`: unchanged, centred with the footer pinned to the bottom.
+- **Notes:** the `Button` fix was checked by reading the code only (`type ?? "button"`). It wasn't tested in the browser.
