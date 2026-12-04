@@ -21,10 +21,10 @@ export const ListItem = (props: LiteeItemProp) => {
             <Checkbox checked={isDone} onCheckedChange={onItemDoneToggle} />
             <label className={styles.label}>{label}</label>
             <div className={styles.controls}>
-                <Button>
+                <Button variant="danger">
                     <TrashIcon />
                 </Button>
-                <Button onClick={() => onItemDelete()}>
+                <Button variant="secondary" onClick={() => onItemDelete()}>
                     <Pencil1Icon />
                 </Button>
             </div>
