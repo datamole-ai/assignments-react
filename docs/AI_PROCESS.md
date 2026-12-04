@@ -60,3 +60,19 @@ Template (copy for each task):
 Tasks B2, F1, F2, F7, F8, F9, UI1, UI2 and UI3 were completed before this setup existed (see git history).
 
 > TODO (me): briefly describe how AI was or wasn't used for these.
+
+### SB1: Layout stories
+- **Asked:** `/task SB1`.
+- **Agent proposed:**
+    - Build `Layout.stories.tsx` from the real components (`Header`, `List`/`ListItem`, `Footer`, `Loading`, `Error`), wrapped in a `Container` decorator so the stories match the app.
+    - Five stories: Empty, WithItems, ManyItems, Loading, Error.
+    - Rejected alternatives: grey placeholder boxes (don't show the real layout), rendering `<App />` (depends on the API server).
+- **My corrections / decisions:** approved the plan as proposed.
+- **Verification:**
+    - `tsc`, ESLint, client build and Storybook build all pass, and the build lists all 5 `layout--*` stories.
+    - The agent took headless-Chrome screenshots of the built stories:
+        - `Empty` confirms B2: the footer is pinned to the bottom.
+        - `ManyItems` shows the layout overflowing the viewport.
+- **Notes:**
+    - The first draft passed `children` as arrays of elements without keys, which would trigger React key warnings. The agent caught this before verifying and switched to fragments.
+    - **Bug found (not fixed here):** `Container` is `height: 100vh` with `align-items: center`, so a layout taller than the viewport overflows at the top and can't be scrolled into view. Candidate fix: `min-height: 100vh` plus vertical padding. Tracked as a separate bug fix.
