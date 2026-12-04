@@ -76,3 +76,26 @@ Tasks B2, F1, F2, F7, F8, F9, UI1, UI2 and UI3 were completed before this setup 
 - **Notes:**
     - The first draft passed `children` as arrays of elements without keys, which would trigger React key warnings. The agent caught this before verifying and switched to fragments.
     - **Bug found (not fixed here):** `Container` is `height: 100vh` with `align-items: center`, so a layout taller than the viewport overflows at the top and can't be scrolled into view. Candidate fix: `min-height: 100vh` plus vertical padding. Tracked as a separate bug fix.
+
+### SB2: Button variant stories
+- **Asked:** `/task SB2`.
+- **Agent proposed:**
+    - The agent found that `Button` (built in F9) had **no variants** to show: every button was the same green circle, including delete.
+    - **Option A:** add `primary` / `secondary` / `danger` variants first, then write stories for them.
+    - **Option B:** only write stories for the existing icons and `type` values.
+    - It recommended A, split into two atomic commits (`F9:` variants, `SB2:` stories).
+- **My corrections / decisions:** chose Option A.
+- **Verification:**
+    - `tsc`, ESLint, client build and Storybook build all pass, with 4 `button--*` stories.
+    - Headless-Chrome screenshots:
+        - `AllVariants` and `Danger`: the icon picker control works.
+        - `Form`: submit is primary, cancel is secondary.
+- **Notes:**
+    - The `variant` prop is optional and defaults to `primary`, so existing usages didn't change.
+    - Also restored a visible `:focus-visible` ring, which `all: unset` had removed.
+    - In the first screenshot the `AllVariants` grid stretched to full width and cut off a column. Fixed with `inline-grid`.
+    - Follow-ups found (not fixed here):
+        - `Button` can't be `type="button"`, so a typeless `Button` inside a form submits it.
+        - Icon-only buttons have no accessible label.
+        - The `Form` buttons have no gap from the input or each other.
+        - In `ListItem`, the edit (pencil) button calls `onItemDelete` and the trash button has no handler. To be fixed in F4/F6.
