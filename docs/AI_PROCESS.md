@@ -1,0 +1,56 @@
+# Agentic development process
+
+How I used AI agents on this assignment: the tooling, the workflow, and a per-task log of what I asked for, what I corrected and how I verified the result.
+
+## Tooling
+
+- **Claude Code** (CLI) is the primary agent.
+- **Shared agent instructions**: `AGENTS.md` holds the project rules, commands and conventions in an agent-agnostic form (so Codex and others work too). `CLAUDE.md` imports it and adds Claude-specific notes.
+- **`.claude/settings.json`**:
+    - Pre-approves safe, read-only or local commands (typecheck, build, format, `git status/diff/log`).
+    - `git commit`, `git push` and adding or removing dependencies always need my approval.
+    - Force-push and `reset --hard` are denied.
+    - PostToolUse hooks run on every file the agent edits:
+        - `format.sh` runs Prettier, so formatting never needs its own commit.
+        - `lint.sh` runs ESLint on files in `client/**` and `server/**`. Lint errors are sent straight back to the agent, so it fixes them right away instead of me catching them in review.
+- **`/task <ID>` skill** (`.claude/skills/task/SKILL.md`) gives a repeatable per-task workflow: understand → plan (**stop for my approval**) → implement → verify → document → commit (with my approval).
+
+## Principles
+
+- **I decide, the agent proposes.** Every non-trivial task starts with a plan that I review and correct before any code is written.
+- **Assignment rules live in context.** The hard constraints (frozen props API, no component libs, no Tailwind, presentational components) are in `AGENTS.md`, so they don't depend on me remembering to repeat them.
+- **Verification is not optional.** Typecheck, build, and checking the running app or Storybook happen before a task counts as done.
+- **Small scope.** One task per session and one task per commit where possible, with the task ID in the commit message.
+- **Honest log.** The task log below records wrong turns and corrections as well as successes.
+
+## Setup notes
+
+- 2026-12-04: Agent setup (`AGENTS.md`, `CLAUDE.md`, settings, hook, `/task` skill) was created with Claude Code. Its first pass at checking the repo found two pre-existing problems:
+    - `pnpm lint` is broken: ESLint 9 is installed but the config is still the legacy `.eslintrc.cjs`.
+    - `tsc` reports 3 errors in the `List` and `ListItem` stories.
+
+  Both are tracked as bug-fix candidates ("fix all other bugs").
+- 2026-12-04: I asked for a lint hook that also covers `server/**`. That required:
+    - migrating the client to an ESLint 9 flat config (`client/eslint.config.js`, replacing `.eslintrc.cjs`), which also fixes the broken `pnpm lint`
+    - adding ESLint to the server (`server/eslint.config.mjs`).
+
+  The agent's `pnpm add` was blocked by my own permission rule (adding dependencies needs approval), so I ran the install myself.
+
+## Task log
+
+<!--
+Template (copy for each task):
+
+### <ID>: <short title>
+- **Asked:** what I asked the agent to do (prompt summary).
+- **Agent proposed:** plan / approach in 1–3 bullets.
+- **My corrections / decisions:** what I changed, rejected or decided myself, and why.
+- **Verification:** how it was checked (tsc/build, app, Storybook, curl…).
+- **Notes:** anything surprising, time spent, follow-ups.
+-->
+
+### Done before the agent setup
+
+Tasks B2, F1, F2, F7, F8, F9, UI1, UI2 and UI3 were completed before this setup existed (see git history).
+
+> TODO (me): briefly describe how AI was or wasn't used for these.
