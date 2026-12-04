@@ -19,7 +19,9 @@ export const Button = (props: ButtonProps) => {
     const { children, onClick, type, variant = "primary" } = props;
 
     return (
-        <button className={`${styles.button} ${styles[variant]}`} onClick={onClick} type={type}>
+        // Native <button> defaults to type="submit", which would submit an enclosing form
+        // when the button is only meant as an action. Default to "button" instead.
+        <button className={`${styles.button} ${styles[variant]}`} onClick={onClick} type={type ?? "button"}>
             {children}
         </button>
     );
