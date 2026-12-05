@@ -154,3 +154,22 @@ Tasks B2, F1, F2, F7, F8, F9, UI1, UI2 and UI3 were completed before this setup 
     - **Wrong turn in the agent's first implementation:** it captured the rollback snapshot inside a `setItems` updater, which relies on React running the updater before the request fails. It switched to passing the rendered item in as the snapshot (`editItemLabel(item, label)`) before verifying.
     - **Wrong turn in verification:** the first E2E run clicked "the second button" in the row expecting the pencil, but the Radix `Checkbox` is also a `<button>`, so it clicked the (no-op) trash and every check silently saw no form. Caught from the identical before/after states and fixed by inspecting the DOM.
     - The first rollback check (API killed) couldn't show the optimistic state because the request to a dead port fails instantly. That's why the paused-request check was added.
+
+### F5: Complete a todo item
+- **Asked:** `/task F5`.
+- **Agent proposed:**
+    - `ListItem` already forwards the checkbox's new value through `onItemDoneToggle`, so no component change. `toggleItemDone(item, isDone)` reuses F4's optimistic `updateItem` with a `PATCH { isDone }`.
+    - New problem: `isDone` affects the F7 order, and `updateItem` didn't re-sort. Proposed keeping `items` state unsorted and returning `useMemo(() => sortItems(items))` from the hook, so every path (load, add, edit, toggle, server reconcile, rollback) is sorted without each `setItems` remembering to. Alternative: call `sortItems` in all three `setItems` of `updateItem` (easy to miss one later).
+    - Flagged that a checked item jumps straight into the "done" group (it's what F7 asks for) and offered to keep it in place until reload instead.
+    - S1 interplay: F5 uses plain PATCH for both directions. S1 will switch the "done" direction to its endpoint and decide whether un-checking clears `finishedAt`.
+- **My corrections / decisions:** approved as proposed, including the derived sorting and the immediate jump into the "done" group.
+- **Verification:**
+    - `tsc`, ESLint (0 errors), client build pass.
+    - Headless Chrome via the DevTools protocol against the running client + server, with each row read as `[x] label` plus the footer text:
+        - Checking "Parturient…" moves it into the done group, after the newer "Mattis…" item. Footer goes from Todo 3 / Done 1 to 2 / 2, and it survives a reload.
+        - Un-checking puts it back at its creation-date position.
+        - With the PATCH paused (DevTools `Fetch` domain), the item is already shown as done and moved, with updated counts. After failing it, position, checkbox and counts roll back and "An error occurred while updating the item." shows.
+    - Re-ran the F3 script as a regression check for the sorting change: the new item still lands on top and survives a reload.
+    - `db.json` backed up and restored.
+- **Notes:**
+    - Known and not handled: two quick toggles send two PATCHes. If the first fails and the second succeeds, the rollback restores the pre-first state over the newer one in the UI (the server is still right). Fixing it needs a per-item request counter.

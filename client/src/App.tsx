@@ -11,7 +11,7 @@ import { noop } from "./utils";
 import { useListItems } from "./hooks";
 
 export const App = () => {
-    const { error, isLoading, items, addItem, editItemLabel } = useListItems();
+    const { error, isLoading, items, addItem, editItemLabel, toggleItemDone } = useListItems();
     const completedItemsCount = items.filter((item) => item.isDone).length;
     const todoItemsCount = items.filter((item) => !item.isDone).length;
 
@@ -26,7 +26,7 @@ export const App = () => {
                             isDone={item.isDone}
                             label={item.label}
                             onItemDelete={noop}
-                            onItemDoneToggle={noop}
+                            onItemDoneToggle={(isDone) => toggleItemDone(item, isDone)}
                             onItemLabelEdit={(label) => editItemLabel(item, label)}
                         />
                     ))}

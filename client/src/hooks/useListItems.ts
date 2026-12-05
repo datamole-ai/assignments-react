@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { API_BASE_URL } from "../constants";
 
 export type Item = {
@@ -48,7 +48,7 @@ export const useListItems = () => {
                     throw new Error("GET /items returned unexpected data");
                 }
 
-                setItems(sortItems(data));
+                setItems(data);
             } catch {
                 // An aborted request (unmount, or StrictMode's double effect) is not an error.
                 if (!controller.signal.aborted) {
@@ -84,7 +84,7 @@ export const useListItems = () => {
                 throw new Error("POST /items returned unexpected data");
             }
 
-            setItems((prev) => sortItems([...prev, created]));
+            setItems((prev) => [...prev, created]);
         } catch {
             setError("An error occurred while adding the item.");
         }
@@ -124,5 +124,14 @@ export const useListItems = () => {
         [updateItem]
     );
 
-    return { isLoading, error, items, addItem, editItemLabel };
+    const toggleItemDone = useCallback(
+        (item: Item, isDone: boolean) => updateItem(item, { isDone }, "An error occurred while updating the item."),
+        [updateItem]
+    );
+
+    // State stays in insertion order; sorting is derived so every update (incl. optimistic ones and rollbacks)
+    // comes out in F7 order without each `setItems` having to remember to sort.
+    const sortedItems = useMemo(() => sortItems(items), [items]);
+
+    return { isLoading, error, items: sortedItems, addItem, editItemLabel, toggleItemDone };
 };
