@@ -90,5 +90,39 @@ export const useListItems = () => {
         }
     }, []);
 
-    return { isLoading, error, items, addItem };
+    // Optimistic: the change is shown right away. On success the item is replaced with the server's copy,
+    // on failure only that item is restored to what it was before (other items may have changed meanwhile).
+    // `previous` is the item as the caller rendered it, used as the rollback snapshot.
+    const updateItem = useCallback(async (previous: Item, changes: Partial<Omit<Item, "id">>, errorMessage: string) => {
+        const { id } = previous;
+        setItems((prev) => prev.map((item) => (item.id === id ? { ...item, ...changes } : item)));
+
+        try {
+            setError("");
+            const res = await fetch(`${API_BASE_URL}/items/${id}`, {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(changes),
+            });
+            if (!res.ok) {
+                throw new Error(`PATCH /items/${id} failed with ${res.status}`);
+            }
+            const updated: unknown = await res.json();
+            if (!isItem(updated)) {
+                throw new Error(`PATCH /items/${id} returned unexpected data`);
+            }
+
+            setItems((prev) => prev.map((item) => (item.id === id ? updated : item)));
+        } catch {
+            setItems((prev) => prev.map((item) => (item.id === id ? previous : item)));
+            setError(errorMessage);
+        }
+    }, []);
+
+    const editItemLabel = useCallback(
+        (item: Item, label: string) => updateItem(item, { label }, "An error occurred while saving the item."),
+        [updateItem]
+    );
+
+    return { isLoading, error, items, addItem, editItemLabel };
 };

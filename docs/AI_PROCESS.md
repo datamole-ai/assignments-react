@@ -136,3 +136,21 @@ Tasks B2, F1, F2, F7, F8, F9, UI1, UI2 and UI3 were completed before this setup 
     - The initial fetch now also rejects non-2xx responses and unexpected payloads (it used `as Item[]` before).
     - The form closes on submit before the POST finishes, since `onItemAdd` returns `void` and `Header` can't await it. A failed add shows the error banner but the typed text is lost.
     - `Input` can't autofocus without a props change, so you have to click into the field after pressing `+`.
+
+### F4: Edit a todo item's label
+- **Asked:** `/task F4`.
+- **Agent proposed:**
+    - Same pattern as F3: `ListItem`'s props are frozen and `onItemLabelEdit` receives the finished label, so the edit ↔ `Form` toggle is local view state in `ListItem`. Blank labels keep the form open; an unchanged label closes it without a request.
+    - Fix the existing wiring bug in `ListItem`: the pencil called `onItemDelete` and the trash had no handler. Pencil now opens edit mode, trash calls `onItemDelete` (still `noop` in `App` until F6).
+    - **Optimistic** update this time (F3 was pessimistic): the id already exists, so nothing from the server is needed, and a pessimistic edit would flash the old label after the form closes. A shared `updateItem(previous, changes)` in `useListItems` PATCHes `/items/:id`, replaces the item with the validated server copy on success, and restores only that item on failure. F5 can reuse it.
+    - CSS: the edit form fills the row and the `Input` grows inside the `Form`.
+- **My corrections / decisions:** approved as proposed.
+- **Verification:**
+    - `tsc`, ESLint (0 errors), client build pass. `prettier --check` still flags 8 CSS files that were already unformatted before this task (they were never edited, so the hook never ran on them). Candidate for a separate `chore:` commit.
+    - Headless Chrome via the DevTools protocol against the running client + server: the pencil opens the form pre-filled with the label, a blank submit keeps it open, cancel restores the label, editing changes the label and it survives a reload.
+    - Optimistic + rollback checked by pausing the request with the DevTools `Fetch` domain: the new label shows while the request is pending, and after failing it the old label comes back with "An error occurred while saving the item." The server still had the old label.
+    - Screenshots of edit mode and the edited row. `db.json` backed up and restored.
+- **Notes:**
+    - **Wrong turn in the agent's first implementation:** it captured the rollback snapshot inside a `setItems` updater, which relies on React running the updater before the request fails. It switched to passing the rendered item in as the snapshot (`editItemLabel(item, label)`) before verifying.
+    - **Wrong turn in verification:** the first E2E run clicked "the second button" in the row expecting the pencil, but the Radix `Checkbox` is also a `<button>`, so it clicked the (no-op) trash and every check silently saw no form. Caught from the identical before/after states and fixed by inspecting the DOM.
+    - The first rollback check (API killed) couldn't show the optimistic state because the request to a dead port fails instantly. That's why the paused-request check was added.
