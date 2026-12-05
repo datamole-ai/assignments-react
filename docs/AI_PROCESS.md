@@ -173,3 +173,25 @@ Tasks B2, F1, F2, F7, F8, F9, UI1, UI2 and UI3 were completed before this setup 
     - `db.json` backed up and restored.
 - **Notes:**
     - Known and not handled: two quick toggles send two PATCHes. If the first fails and the second succeeds, the rollback restores the pre-first state over the newer one in the UI (the server is still right). Fixing it needs a per-item request counter.
+
+### F6: Delete a todo item
+- **Asked:** `/task F6`.
+- **Agent proposed:**
+    - The trash button was already wired to `onItemDelete` in F4, so only a hook function and `App` wiring are needed.
+    - **Optimistic** delete, consistent with F4/F5: remove the row at once, re-insert on failure (the derived sort from F5 puts it back in place).
+    - Treat a `404` as success, since the item is already gone on the server.
+    - Leave the now-unused `utils/noop.ts` (provided scaffolding) and offer removing it as a `chore:`.
+- **My corrections / decisions:**
+    - **Pessimistic instead of optimistic:** the row stays until the server confirms. A delete is destructive, so the UI shouldn't claim the item is gone before the server agrees.
+    - **Remove the unused `noop` util** in this pass (`utils/noop.ts` and `utils/index.ts`; nothing else imported them).
+- **Verification:**
+    - `tsc`, ESLint (0 errors), client build pass.
+    - Headless Chrome via the DevTools protocol against the running client + server:
+        - Deleting "Sem Amet Elit" removes it, footer goes from Todo 3 to 2, and it's still gone after a reload. `curl GET /items/1` returns 404.
+        - With the DELETE paused (DevTools `Fetch` domain), the row is still shown, as intended for pessimistic. After failing it, the row stays and "An error occurred while deleting the item." shows.
+        - 404 branch: deleted item 4 with `curl` behind the client's back, then clicked its trash. The row is removed with no error banner.
+    - `db.json` backed up and restored.
+- **Notes:**
+    - `deleteItem` takes the `id` rather than the item, since pessimistic needs no rollback snapshot.
+    - There's no pending indicator on the row while the request runs (`ListItem` has no prop for it). On localhost the request is near-instant.
+    - A quick double click sends two DELETEs. The second gets a 404, which is treated as success, so it's harmless.

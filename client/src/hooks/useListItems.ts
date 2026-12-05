@@ -129,9 +129,25 @@ export const useListItems = () => {
         [updateItem]
     );
 
+    // Pessimistic: the row stays until the server confirms. A 404 means the item is already gone on the server,
+    // so it's removed locally as well (this also makes a quick double click harmless).
+    const deleteItem = useCallback(async (id: number) => {
+        try {
+            setError("");
+            const res = await fetch(`${API_BASE_URL}/items/${id}`, { method: "DELETE" });
+            if (!res.ok && res.status !== 404) {
+                throw new Error(`DELETE /items/${id} failed with ${res.status}`);
+            }
+
+            setItems((prev) => prev.filter((item) => item.id !== id));
+        } catch {
+            setError("An error occurred while deleting the item.");
+        }
+    }, []);
+
     // State stays in insertion order; sorting is derived so every update (incl. optimistic ones and rollbacks)
     // comes out in F7 order without each `setItems` having to remember to sort.
     const sortedItems = useMemo(() => sortItems(items), [items]);
 
-    return { isLoading, error, items: sortedItems, addItem, editItemLabel, toggleItemDone };
+    return { isLoading, error, items: sortedItems, addItem, editItemLabel, toggleItemDone, deleteItem };
 };
