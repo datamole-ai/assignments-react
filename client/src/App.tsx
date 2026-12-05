@@ -11,14 +11,14 @@ import { noop } from "./utils";
 import { useListItems } from "./hooks";
 
 export const App = () => {
-    const { error, isLoading, items } = useListItems();
+    const { error, isLoading, items, addItem } = useListItems();
     const completedItemsCount = items.filter((item) => item.isDone).length;
     const todoItemsCount = items.filter((item) => !item.isDone).length;
 
     return (
         <Container>
             <Layout>
-                <Header onItemAdd={() => console.warn("unimplemented")}>To Do app</Header>
+                <Header onItemAdd={addItem}>To Do app</Header>
                 <List>
                     {items?.map((item) => (
                         <ListItem

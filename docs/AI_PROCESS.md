@@ -112,3 +112,27 @@ Tasks B2, F1, F2, F7, F8, F9, UI1, UI2 and UI3 were completed before this setup 
         - `ManyItems`: the top of the card is visible and the rest scrolls.
         - `Empty`: unchanged, centred with the footer pinned to the bottom.
 - **Notes:** the `Button` fix was checked by reading the code only (`type ?? "button"`). It wasn't tested in the browser.
+
+### F3: Add a todo item (+ Form gap, fetch abort)
+- **Asked:** `/task F3`.
+- **Agent proposed:**
+    - `Header`'s props are frozen and `onItemAdd` receives the finished label, so the add button ↔ `Form` toggle lives in `Header` as local view state. Blank (whitespace-only) labels are ignored and the form stays open. Cancel closes it.
+    - `useListItems` gets `addItem(label)`: POST `{ label, isDone: false }`. The server already sets `createdAt` and json-server assigns `id`, so no server change. The response is validated with an `isItem` type guard instead of a cast.
+    - **Pessimistic** add (item appears after the server responds) rather than optimistic with a temporary id + rollback. More honest for a localhost API, and the item sorts with its real `createdAt`.
+    - The F7 sort was pulled out into a pure `sortItems()` so the initial load and `addItem` share it.
+    - Listed as follow-ups: `fetchItems` cast + missing AbortController, no gap in the `Form`.
+- **My corrections / decisions:** approved the plan and asked to also fix two follow-ups in this pass: the `Form` button gap and the `AbortController` in the items fetch.
+- **Verification:**
+    - `tsc`, ESLint (0 errors), client build pass.
+    - Agent drove headless Chrome over the DevTools protocol (a small Node script, no new dependencies) against the running client + server:
+        - `+` shows the form; a blank submit keeps it open; cancel restores the `+` button.
+        - Submitting `"  F3 e2e item  "` adds `"F3 e2e item"` at the top, the footer goes from Todo 3 to 4, and it survives a reload. `curl /items` shows it with a server `createdAt`.
+        - No error banner and no console errors on load, so the aborted first request from StrictMode's double effect is ignored correctly.
+        - With the API killed mid-session, adding shows "An error occurred while adding the item."
+        - Screenshot confirms the 8px gap between input and buttons.
+    - `db.json` was backed up and restored afterwards.
+- **Notes:**
+    - The aborted request skips both `setError` and `setIsLoading(false)`, otherwise in StrictMode the stale request would clear the loading flag of the live one.
+    - The initial fetch now also rejects non-2xx responses and unexpected payloads (it used `as Item[]` before).
+    - The form closes on submit before the POST finishes, since `onItemAdd` returns `void` and `Header` can't await it. A failed add shows the error banner but the typed text is lost.
+    - `Input` can't autofocus without a props change, so you have to click into the field after pressing `+`.
