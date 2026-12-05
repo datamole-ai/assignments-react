@@ -6,6 +6,14 @@ export type Item = {
     isDone: boolean;
     label: string;
     createdAt: number;
+    /** Set by the server's "mark as done" endpoint (S1), cleared to `null` when un-done. Missing on older items. */
+    finishedAt?: number | null;
+};
+
+type ItemRequest = {
+    method: "PATCH" | "POST";
+    path: string;
+    body?: Partial<Omit<Item, "id">>;
 };
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null;
@@ -15,7 +23,8 @@ export const isItem = (value: unknown): value is Item =>
     typeof value.id === "number" &&
     typeof value.isDone === "boolean" &&
     typeof value.label === "string" &&
-    typeof value.createdAt === "number";
+    typeof value.createdAt === "number" &&
+    (value.finishedAt === undefined || value.finishedAt === null || typeof value.finishedAt === "number");
 
 /** "todo" items first, then by creation date, newest first (F7). */
 export const sortItems = (items: Item[]): Item[] =>
@@ -93,39 +102,59 @@ export const useListItems = () => {
     // Optimistic: the change is shown right away. On success the item is replaced with the server's copy,
     // on failure only that item is restored to what it was before (other items may have changed meanwhile).
     // `previous` is the item as the caller rendered it, used as the rollback snapshot.
-    const updateItem = useCallback(async (previous: Item, changes: Partial<Omit<Item, "id">>, errorMessage: string) => {
-        const { id } = previous;
-        setItems((prev) => prev.map((item) => (item.id === id ? { ...item, ...changes } : item)));
+    // `changes` is the optimistic local change; `request` is what is sent (by default a PATCH of `changes`).
+    const updateItem = useCallback(
+        async (
+            previous: Item,
+            changes: Partial<Omit<Item, "id">>,
+            errorMessage: string,
+            request: ItemRequest = { method: "PATCH", path: `/items/${previous.id}`, body: changes }
+        ) => {
+            const { id } = previous;
+            setItems((prev) => prev.map((item) => (item.id === id ? { ...item, ...changes } : item)));
 
-        try {
-            setError("");
-            const res = await fetch(`${API_BASE_URL}/items/${id}`, {
-                method: "PATCH",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(changes),
-            });
-            if (!res.ok) {
-                throw new Error(`PATCH /items/${id} failed with ${res.status}`);
-            }
-            const updated: unknown = await res.json();
-            if (!isItem(updated)) {
-                throw new Error(`PATCH /items/${id} returned unexpected data`);
-            }
+            try {
+                setError("");
+                const res = await fetch(`${API_BASE_URL}${request.path}`, {
+                    method: request.method,
+                    headers: request.body ? { "Content-Type": "application/json" } : undefined,
+                    body: request.body ? JSON.stringify(request.body) : undefined,
+                });
+                if (!res.ok) {
+                    throw new Error(`${request.method} ${request.path} failed with ${res.status}`);
+                }
+                const updated: unknown = await res.json();
+                if (!isItem(updated)) {
+                    throw new Error(`${request.method} ${request.path} returned unexpected data`);
+                }
 
-            setItems((prev) => prev.map((item) => (item.id === id ? updated : item)));
-        } catch {
-            setItems((prev) => prev.map((item) => (item.id === id ? previous : item)));
-            setError(errorMessage);
-        }
-    }, []);
+                setItems((prev) => prev.map((item) => (item.id === id ? updated : item)));
+            } catch {
+                setItems((prev) => prev.map((item) => (item.id === id ? previous : item)));
+                setError(errorMessage);
+            }
+        },
+        []
+    );
 
     const editItemLabel = useCallback(
         (item: Item, label: string) => updateItem(item, { label }, "An error occurred while saving the item."),
         [updateItem]
     );
 
+    // Done uses the server's "mark as done" endpoint (S1), which also sets `finishedAt`; the local `finishedAt` is
+    // only the optimistic guess until the server's value replaces it. Un-done is a plain PATCH that also clears
+    // `finishedAt` (json-server can't remove a field, so it's set to `null`).
     const toggleItemDone = useCallback(
-        (item: Item, isDone: boolean) => updateItem(item, { isDone }, "An error occurred while updating the item."),
+        (item: Item, isDone: boolean) => {
+            const errorMessage = "An error occurred while updating the item.";
+            return isDone
+                ? updateItem(item, { isDone: true, finishedAt: Date.now() }, errorMessage, {
+                      method: "POST",
+                      path: `/items/${item.id}/done`,
+                  })
+                : updateItem(item, { isDone: false, finishedAt: null }, errorMessage);
+        },
         [updateItem]
     );
 

@@ -195,3 +195,21 @@ Tasks B2, F1, F2, F7, F8, F9, UI1, UI2 and UI3 were completed before this setup 
     - `deleteItem` takes the `id` rather than the item, since pessimistic needs no rollback snapshot.
     - There's no pending indicator on the row while the request runs (`ListItem` has no prop for it). On localhost the request is near-instant.
     - A quick double click sends two DELETEs. The second gets a 404, which is treated as success, so it's harmless.
+
+### S1: "Mark as done" endpoint
+- **Asked:** `/task S1`.
+- **Agent proposed:**
+    - Server: `POST /items/:id/done`, registered before the json-server router. It uses `router.db` (lowdb) to set `isDone: true` (the spec says `done`, but the data uses `isDone`) and `finishedAt: Date.now()`, and returns the item. Unknown or non-numeric ids return `404`.
+    - POST because it's an action and isn't idempotent. Alternative: `PATCH /items/:id/done` (a PATCH would be expected to take a body). Following the spec literally, calling it on an already-done item resets `finishedAt`. Alternative: keep the original.
+    - Client: `Item` gets an optional `finishedAt` (validated by `isItem`; older items don't have it). `updateItem` takes an optional request (method, path, body), defaulting to PATCH. Checking goes through the new endpoint; unchecking is `PATCH { isDone: false, finishedAt: null }`, so a todo item doesn't keep a stale finish time. `finishedAt` isn't displayed (not asked, and `ListItem`'s props are frozen).
+    - Documented the endpoint in `server/README.md`.
+- **My corrections / decisions:** approved as proposed.
+- **Verification:**
+    - `pnpm -C server lint`, client `tsc`, ESLint and build pass.
+    - `curl`: `POST /items/2/done` returns 200 with `isDone: true` and a current `finishedAt`, and `GET` shows it saved. `/items/999/done` and `/items/abc/done` return 404. Regression: plain `POST /items` still gets `createdAt` (201), and `PATCH` still works.
+    - Headless Chrome with request logging (DevTools `Network` domain): checking sends `POST /items/2/done`, the server's `finishedAt` falls within the test window, and the change survives a reload. Unchecking sends `PATCH /items/2 {"isDone":false,"finishedAt":null}`. With `POST /items/4/done` paused and then failed, the optimistic move and counts roll back with the error banner, and the server item is untouched.
+    - Re-ran the F4 script as a regression check for the `updateItem` change: edit, reload and rollback still work.
+    - `db.json` backed up and restored.
+- **Notes:**
+    - Gotcha found while testing: json-server keeps the db in memory, so restoring `db.json` on disk while the server is running isn't enough (the next write puts the stale in-memory state back). The agent restarted the server before the browser run.
+    - Changed the order from the plan: `request` is the last parameter of `updateItem`, after `errorMessage`, so it can have a default.
