@@ -9,7 +9,7 @@
         "build": "tsc && vite build",
         "build:storybook": "storybook build --disable-telemetry --webpack-stats-json",
         "preview": "vite preview",
-        "format": "prettier --write \"src/**/*.ts*\"",
+        "format": "prettier --write \"src/**/*.{ts,tsx,css}\" index.html",
         "lint": "eslint \"src/**/*.ts*\" --fix"
     },
     "dependencies": {
