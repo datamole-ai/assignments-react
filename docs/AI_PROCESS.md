@@ -213,3 +213,17 @@ Tasks B2, F1, F2, F7, F8, F9, UI1, UI2 and UI3 were completed before this setup 
 - **Notes:**
     - Gotcha found while testing: json-server keeps the db in memory, so restoring `db.json` on disk while the server is running isn't enough (the next write puts the stale in-memory state back). The agent restarted the server before the browser run.
     - Changed the order from the plan: `request` is the last parameter of `updateItem`, after `errorMessage`, so it can have a default.
+
+### B1: `List` content alignment
+- **Asked:** `/task B1`.
+- **Agent proposed:**
+    - Root cause: `Layout` is a column flexbox with `justify-content: space-between` (added in the B2 commit `3cc1489` to pin the footer). With header, list and footer as children, the leftover height is split evenly, so a non-empty list floats in the vertical middle of the card. An empty list hides the problem, hence "non-empty" in the task. `List` and `ListItem` themselves were checked and are fine.
+    - CSS-only fix: drop `space-between`, add `gap: 15px` to `Layout`, and change the footer's `margin-top: 15px` to `margin-top: auto`. The footer stays at the bottom (B2), and the gap keeps at least 15px above its border when the card is full.
+    - Rejected: `flex: 1` on `List` (would push `Loading`/`Error`, which come after it, down to the footer), and `margin-top: auto` without a gap (the last item of a long list would touch the footer border).
+- **My corrections / decisions:** approved as proposed.
+- **Verification:**
+    - `tsc` and client build pass.
+    - Before/after headless-Chrome screenshots of all five built `Layout` stories, plus the running app: the list now sits under the header, Empty still has the footer at the bottom, ManyItems keeps 15px above the footer, and Loading/Error sit under the header.
+- **Notes:**
+    - Behaviour change: "Loading…" used to be vertically centred in the empty card, and now it sits under the header like the list.
+    - **Wrong turn in verification:** the agent's screenshot script started the static server as `cd dir && python3 -m http.server &` and stopped it with `kill $!`, which only killed the subshell. The "after" screenshots were silently served by the still-running "before" build. It noticed from the `kill` error, killed the stale server, switched to `http.server -d dir`, and retook the screenshots.
