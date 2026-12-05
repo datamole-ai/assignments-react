@@ -227,3 +227,20 @@ Tasks B2, F1, F2, F7, F8, F9, UI1, UI2 and UI3 were completed before this setup 
 - **Notes:**
     - Behaviour change: "Loading…" used to be vertically centred in the empty card, and now it sits under the header like the list.
     - **Wrong turn in verification:** the agent's screenshot script started the static server as `cd dir && python3 -m http.server &` and stopped it with `kill $!`, which only killed the subshell. The "after" screenshots were silently served by the still-running "before" build. It noticed from the `kill` error, killed the stale server, switched to `http.server -d dir`, and retook the screenshots.
+
+### SB3: `ListItem` hover story
+- **Asked:** "Do SB3" (without `/task`). The agent still followed the workflow but skipped a written plan, because there was one real decision to make, and asked it as a question instead.
+- **Agent proposed:**
+    - A real CSS `:hover` can't be triggered from a story (play-function hover events don't apply `:hover`), so there are two ways to show the hovered state:
+        - **Option A:** `storybook-addon-pseudo-states`, pinned at `9.0.14` to match the installed Storybook. It rewrites the real `.item:hover .controls` rule from `ListItem.module.css`, so the story shows UI3's actual CSS.
+        - **Option B:** no new dependency, using a story-only CSS override on the hashed CSS-module class. It duplicates the rule and doesn't test it.
+    - Recommended A.
+- **My corrections / decisions:** chose A. I approved the `pnpm add -D` through the permission prompt.
+- **Verification:**
+    - `tsc`, ESLint (incl. `.storybook`), Storybook build pass. The build lists `list-item--hovered` and `list-item--hover-comparison`.
+    - Headless-Chrome screenshots: `ToDo` shows no actions, `Hovered` shows them, and `HoverComparison` shows both side by side.
+    - Real hover in `HoverComparison`, checked by moving the mouse through DevTools (`Input.dispatchMouseEvent`): action opacity on the top row is 0, then 1 with the mouse on the label, then back to 0 when it leaves. The forced row stays at 1 throughout.
+- **Notes:**
+    - `pseudo: { hover: true }` would mark *every* element as hovered (the buttons and checkbox would show their hover colours too). The stories instead target only the row (`[data-hovered] > div`), which is what a mouse resting on the label looks like.
+    - The session dropped during the install (connection issue). After resuming, the agent checked `git status` to see what had been done before continuing.
+    - Added the addon convention to `AGENTS.md`.
