@@ -47,6 +47,7 @@ ESLint 9 flat configs: `client/eslint.config.js` (TS, React, Storybook) and `ser
 - Actions come from core: `import { action } from "storybook/actions"`. `@storybook/addon-actions` is an empty v9 stub.
 - Use `satisfies Meta<typeof X>` and `StoryObj<typeof meta>` so story args are type-checked against the component's props.
 - Autodocs is not enabled (it would need `@storybook/addon-docs`).
+- Hover/focus states are shown with `storybook-addon-pseudo-states` (`parameters: { pseudo: { hover: [selector] } }`). A real `:hover` can't be triggered from a story or play function.
 
 ## Code conventions
 
